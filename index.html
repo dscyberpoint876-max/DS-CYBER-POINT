@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DS CYBER POINT – Loyalty & Shop Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#071B33;--royal:#123B65;--gold:#D4AF37;--white:#fff;--green:#16a34a;--red:#dc2626;--bg:#eef2f7;--text:#0f2440;--muted:#64748b;--radius:16px;--shadow:0 8px 28px -12px rgba(7,27,51,.35)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,'Noto Sans Devanagari',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none}
+input,select,textarea{font-family:inherit}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:linear-gradient(180deg,var(--navy),var(--royal));color:#fff;padding:24px 16px;z-index:50;transition:transform .3s;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:30px;padding:0 8px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:18px}
+.brand h1{font-size:17px;letter-spacing:1px;color:var(--gold);line-height:1.1}.brand small{font-size:11px;opacity:.7}
+.nav a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:#cfd8e6;text-decoration:none;margin-bottom:4px;font-size:14px;transition:.2s;cursor:pointer}
+.nav a:hover{background:rgba(255,255,255,.08);color:#fff}.nav a.active{background:var(--gold);color:var(--navy);font-weight:600}
+.nav svg{width:20px;height:20px}
+.side-foot{margin-top:auto;font-size:11px;opacity:.6;padding:8px}
+.main{margin-left:250px;padding:24px;max-width:1500px}
+.topbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.menu-btn{display:none;background:var(--navy);color:#fff;border-radius:10px;padding:10px 12px}
+.search{flex:1;min-width:240px;position:relative}
+.search input{width:100%;padding:16px 18px 16px 50px;border-radius:14px;border:2px solid transparent;background:#fff;font-size:16px;box-shadow:var(--shadow);outline:none;transition:.2s}
+.search input:focus{border-color:var(--gold)}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:22px;color:var(--muted)}
+.search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border-radius:14px;box-shadow:var(--shadow);max-height:360px;overflow:auto;z-index:40;display:none}
+.sr-item{padding:12px 16px;border-bottom:1px solid #eef;cursor:pointer;display:flex;justify-content:space-between;gap:10px}.sr-item:hover{background:#f6f8fc}
+.btn{padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:8px;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn-gold{background:var(--gold);color:var(--navy)}.btn-navy{background:var(--navy);color:#fff}.btn-royal{background:var(--royal);color:#fff}
+.btn-green{background:var(--green);color:#fff}.btn-red{background:var(--red);color:#fff}.btn-light{background:#fff;color:var(--navy);border:1px solid #d6deea}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
+.stat{background:#fff;border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:.25s;border-top:4px solid var(--royal)}
+.stat:hover{transform:translateY(-4px)}
+.stat .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
+.stat .val{font-size:34px;font-weight:800;color:var(--navy);margin-top:6px}
+.stat .ic{position:absolute;right:14px;top:14px;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.s1{border-color:var(--gold)}.s1 .ic{background:#fbf3d6}.s2 .ic{background:#e2ebf7}.s3{border-color:var(--green)}.s3 .ic{background:#dcfce7}.s4{border-color:var(--gold)}.s4 .ic{background:#fdf2c9}.s5{border-color:var(--red)}.s5 .ic{background:#fee2e2}
+.panel{background:#fff;border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:24px}
+.panel h2{font-size:18px;color:var(--navy);margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.panel h2 .tag{background:var(--gold);color:var(--navy);font-size:11px;padding:3px 10px;border-radius:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.form label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px;color:var(--royal)}
+.form input,.form select,.form textarea,.fld{width:100%;padding:12px 14px;border-radius:11px;border:1.5px solid #d6deea;font-size:15px;outline:none;transition:.2s;background:#fff}
+.form input:focus,.fld:focus{border-color:var(--gold)}
+.err{color:var(--red);font-weight:700;font-size:14px;margin-top:10px;min-height:20px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--navy);color:#fff;text-align:left;padding:12px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{padding:12px;border-bottom:1px solid #eef1f6}
+tr:hover td{background:#f8fafd}
+.badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.3px}
+.b-active{background:#dcfce7;color:#166534}.b-expired{background:var(--red);color:#fff}.b-reward{background:#fdf2c9;color:#8a6d0b}.b-new{background:#e2ebf7;color:var(--royal)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .fld{width:auto;flex:1;min-width:160px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ccard{background:linear-gradient(135deg,var(--navy),var(--royal));color:#fff;border-radius:var(--radius);padding:18px;cursor:pointer;transition:.25s;position:relative;overflow:hidden}
+.ccard:hover{transform:translateY(-4px);box-shadow:0 14px 30px -10px rgba(7,27,51,.6)}
+.ccard::after{content:"";position:absolute;right:-40px;top:-40px;width:120px;height:120px;border-radius:50%;background:rgba(212,175,55,.18)}
+.ccard h3{font-size:16px;color:var(--gold)}.ccard .meta{font-size:12px;opacity:.85;margin-top:4px;line-height:1.7}
+.prog{height:8px;background:rgba(255,255,255,.15);border-radius:6px;margin-top:10px;overflow:hidden}.prog i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}.empty .em{font-size:48px;margin-bottom:8px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(7,27,51,.6);backdrop-filter:blur(4px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:860px;animation:pop .25s ease;overflow:hidden}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.m-head{background:linear-gradient(135deg,var(--navy),var(--royal));color:#fff;padding:22px;position:relative}
+.m-head h2{color:var(--gold);font-size:22px}.m-head .close{position:absolute;right:16px;top:16px;background:rgba(255,255,255,.15);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
+.m-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.m-info div{background:rgba(255,255,255,.08);padding:10px;border-radius:10px;font-size:12px}.m-info b{display:block;font-size:14px;color:#fff;margin-top:2px}
+.m-body{padding:22px}
+.boxes{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:10px 0 20px}
+.box{aspect-ratio:1;border-radius:14px;border:2px dashed #c6d1e0;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--royal);transition:.25s;position:relative;padding:4px;text-align:center}
+.box small{font-size:9px;font-weight:500;color:inherit;line-height:1.2}
+.box.next{border:2px solid var(--gold);cursor:pointer;box-shadow:0 0 0 4px rgba(212,175,55,.2);animation:pulse 1.6s infinite}
+.box.next:hover{background:#fffbea;transform:scale(1.05)}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(212,175,55,.08)}}
+.box.done{background:var(--green);border:2px solid var(--green);color:#fff}
+.box.done .tick{font-size:26px}
+.box.just{animation:done .6s ease}
+@keyframes done{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.box.disabled{background:#f1f3f6;color:#a0aab8;cursor:not-allowed;border-style:solid}
+.reward{background:linear-gradient(135deg,var(--gold),#f3d77a 45%,var(--green));border-radius:16px;padding:22px;text-align:center;color:var(--navy);margin-bottom:20px;animation:pop .4s}
+.reward h3{font-size:20px;margin:6px 0 14px}
+.expired-box{background:#fee2e2;border:2px solid var(--red);border-radius:14px;padding:16px;text-align:center;margin-bottom:16px;color:var(--red);font-weight:700}
+.m-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+h4{color:var(--navy);margin:16px 0 10px}
+/* toast */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--navy);color:#fff;padding:13px 18px;border-radius:12px;box-shadow:var(--shadow);font-size:14px;border-left:5px solid var(--gold);animation:pop .25s;max-width:340px}
+.toast.ok{border-color:var(--green)}.toast.bad{border-color:var(--red)}
+.confirm .m-body{text-align:center}
+.page{display:none}.page.active{display:block}
+.backup-row{display:flex;gap:10px;flex-wrap:wrap}
+.hidden{display:none!important}
+@media(max-width:1200px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:none}.main{margin-left:0;padding:14px}.menu-btn{display:inline-block}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.stats{grid-template-columns:1fr 1fr}.stat .val{font-size:26px}.boxes{gap:7px}.box{font-size:16px;border-radius:10px}.box small{display:none}.topbar .btn{flex:1;justify-content:center}}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%}}
+#printArea{display:none}
+@media print{#printArea{display:block}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">DS</div><div><h1>DS CYBER POINT</h1><small>Loyalty & Shop Manager</small></div></div>
+  <nav class="nav">
+    <a data-page="dashboard" class="active"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+    <a data-page="register"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg>Register Customer</a>
+    <a data-page="customers"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 3a4 4 0 010 8M22 21c0-3-2-6-5-7"/></svg>All Customers</a>
+    <a data-page="today"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Today's Visitors</a>
+    <a data-page="rewards"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg>Reward History</a>
+    <a data-page="backup"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Backup & Restore</a>
+  </nav>
+  <div class="side-foot">Data saved in this browser automatically.</div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <div class="search">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="globalSearch" type="search" placeholder="Search by name, mobile number or customer ID..." autocomplete="off">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <button class="btn btn-gold" id="topExport">⬇ EXPORT BACKUP (CSV/EXCEL)</button>
+    <button class="btn btn-navy" id="topImport">⬆ IMPORT BACKUP</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section class="page active" id="page-dashboard">
+    <div class="stats">
+      <div class="stat s1"><div class="ic">📅</div><div class="lbl">Today's Visits</div><div class="val" id="stToday">0</div></div>
+      <div class="stat s2"><div class="ic">👥</div><div class="lbl">Total Customers</div><div class="val" id="stTotal">0</div></div>
+      <div class="stat s3"><div class="ic">✅</div><div class="lbl">Active Cards</div><div class="val" id="stActive">0</div></div>
+      <div class="stat s4"><div class="ic">🎁</div><div class="lbl">Rewards Claimed</div><div class="val" id="stRewards">0</div></div>
+      <div class="stat s5"><div class="ic">⛔</div><div class="lbl">Expired Cards</div><div class="val" id="stExpired">0</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>Quick Register</h2><div id="quickRegSlot"></div></div>
+      <div class="panel"><h2>TODAY'S VISITORS <span class="tag" id="todayTag">0</span></h2>
+        <div class="toolbar"><input class="fld" id="todaySearchDash" placeholder="Filter today's visitors..."></div>
+        <div class="table-wrap" id="todayTableDash"></div></div>
+    </div>
+    <div class="panel"><h2>Recently Registered</h2><div class="cards" id="recentCards"></div></div>
+  </section>
+
+  <!-- REGISTER -->
+  <section class="page" id="page-register">
+    <div class="panel" style="max-width:600px"><h2>Register New Customer</h2>
+      <form class="form" id="regForm">
+        <label>Customer Name *</label><input id="rName" required maxlength="60" placeholder="e.g. Rahul Sharma">
+        <label>10-Digit Mobile Number *</label><input id="rMobile" required inputmode="numeric" maxlength="10" placeholder="9876543210">
+        <label>Service Note</label><input id="rNote" maxlength="120" placeholder="PAN, Form, Print, etc.">
+        <div class="err" id="rErr"></div>
+        <button class="btn btn-gold" type="submit" style="width:100%;justify-content:center;margin-top:6px">Register Customer</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- CUSTOMERS -->
+  <section class="page" id="page-customers">
+    <div class="panel"><h2>All Customers <span class="tag" id="custCount">0</span></h2>
+      <div class="toolbar">
+        <input class="fld" id="custFilterText" placeholder="Filter by name, mobile, ID...">
+        <select class="fld" id="custFilter"><option value="all">All Customers</option><option value="active">Active</option><option value="expired">Expired</option><option value="reward">Reward Ready</option></select>
+        <select class="fld" id="custSort"><option value="new">Newest Registered</option><option value="old">Oldest Registered</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select>
+        <button class="btn btn-light" id="viewToggle">▦ Card View</button>
+      </div>
+      <div id="custList"></div>
+    </div>
+  </section>
+
+  <!-- TODAY -->
+  <section class="page" id="page-today">
+    <div class="panel"><h2>TODAY'S VISITORS <span class="tag" id="todayTag2">0</span></h2>
+      <div class="toolbar"><input class="fld" id="todaySearch" placeholder="Search today's visitors by name, mobile, service..."></div>
+      <div class="table-wrap" id="todayTable"></div></div>
+  </section>
+
+  <!-- REWARDS -->
+  <section class="page" id="page-rewards">
+    <div class="panel"><h2>Complete Reward History <span class="tag" id="rewTag">0</span></h2><div class="table-wrap" id="rewTable"></div></div>
+  </section>
+
+  <!-- BACKUP -->
+  <section class="page" id="page-backup">
+    <div class="grid2">
+      <div class="panel"><h2>Export</h2><p style="color:var(--muted);font-size:14px;margin-bottom:14px">Download all customers with dates, visit history and reward history.</p>
+        <div class="backup-row"><button class="btn btn-gold" id="expCsv">⬇ EXPORT BACKUP (CSV/EXCEL)</button><button class="btn btn-royal" id="expJson">⬇ Full JSON Backup</button></div></div>
+      <div class="panel"><h2>Import</h2><p style="color:var(--muted);font-size:14px;margin-bottom:14px">Import a CSV or JSON file previously exported from DS CYBER POINT.</p>
+        <div class="backup-row"><button class="btn btn-navy" id="impBtn">⬆ IMPORT BACKUP (CSV / JSON)</button></div></div>
+    </div>
+  </section>
+</main>
+
+<input type="file" id="fileInput" accept=".csv,.json" class="hidden">
+<div class="overlay" id="profileOv"><div class="modal" id="profileModal"></div></div>
+<div class="overlay" id="dlgOv"><div class="modal confirm" style="max-width:460px" id="dlg"></div></div>
+<div id="toasts"></div>
+<div id="printArea"></div>
+
+<script>
+(()=>{
+const KEY='dscp_db_v1', DAY=86400000, VALID=180;
+let db=load();
+let openId=null, cardView=false, justDone=null;
+
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.customers))return d}catch(e){}return{version:1,seq:0,customers:[],rewards:[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayKey=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const startOfDay=d=>{d=new Date(d);d.setHours(0,0,0,0);return d};
+const addDays=(d,n)=>{d=startOfDay(d);d.setDate(d.getDate()+n);return d};
+const fD=d=>d?new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'-';
+const fT=d=>d?new Date(d).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}):'-';
+const isExpired=c=>Date.now()>=new Date(c.validTill).getTime();
+const cur=c=>c.visits.filter(v=>v.cycle===c.cycle);
+const todayVisits=()=>{const t=dayKey(new Date());const out=[];db.customers.forEach(c=>c.visits.forEach(v=>{if(dayKey(v.ts)===t)out.push({c,v})}));return out.sort((a,b)=>b.v.ts.localeCompare(a.v.ts))};
+function genId(){let id;do{db.seq++;id='DSC'+String(db.seq).padStart(4,'0')}while(db.customers.some(c=>c.id===id));return id}
+function status(c){if(isExpired(c))return['CARD EXPIRED','b-expired'];const n=cur(c).length;if(n>=10)return['REWARD READY','b-reward'];if(n===0)return['NEW CYCLE','b-new'];return['ACTIVE','b-active']}
+
+function toast(msg,type='ok'){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3500)}
+function dialog(title,html,buttons){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<div class="m-head"><h2 style="font-size:18px">${title}</h2></div><div class="m-body"><div style="margin-bottom:18px">${html}</div><div class="m-actions" style="justify-content:center"></div></div>`;const a=d.querySelector('.m-actions');buttons.forEach(b=>{const el=document.createElement('button');el.className='btn '+(b.cls||'btn-light');el.textContent=b.label;el.onclick=()=>{$('#dlgOv').classList.remove('show');res(b.value)};a.appendChild(el)});$('#dlgOv').classList.add('show')})}
+const confirmBox=(t,m,ok='Confirm',cls='btn-red')=>dialog(t,m,[{label:'Cancel',value:false},{label:ok,value:true,cls}]);
+
+/* nav */
+function go(p){document.querySelectorAll('.page').forEach(s=>s.classList.toggle('active',s.id==='page-'+p));document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===p));$('#sidebar').classList.remove('open');if(p==='register')setTimeout(()=>$('#rName').focus(),50)}
+document.querySelectorAll('.nav a').forEach(a=>a.onclick=()=>go(a.dataset.page));
+$('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
+
+/* registration */
+function registerCustomer(name,mobile,note,errEl){
+  errEl.textContent='';name=name.trim();mobile=mobile.trim();
+  if(!name){errEl.textContent='Please enter customer name.';return false}
+  if(!/^\d{10}$/.test(mobile)){errEl.textContent='Mobile number must be exactly 10 digits.';return false}
+  const ex=db.customers.find(c=>c.mobile===mobile);
+  if(ex){errEl.textContent='यह मोबाइल नंबर पहले से रजिस्टर है!';toast('यह मोबाइल नंबर पहले से रजिस्टर है!','bad');setTimeout(()=>openProfile(ex.id),600);return false}
+  const now=new Date();const c={id:genId(),name,mobile,note:note.trim(),createdAt:now.toISOString(),issueDate:startOfDay(now).toISOString(),validTill:addDays(now,VALID).toISOString(),cycle:1,visits:[{n:1,ts:now.toISOString(),cycle:1}],renewals:[],rewardsClaimed:0};
+  db.customers.push(c);save();toast(`Customer registered: ${c.id} (Visit 1 recorded)`);openProfile(c.id);return true}
+$('#regForm').onsubmit=e=>{e.preventDefault();if(registerCustomer($('#rName').value,$('#rMobile').value,$('#rNote').value,$('#rErr')))e.target.reset()};
+$('#rMobile').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,10);
+$('#quickRegSlot').innerHTML=`<form class="form" id="qForm"><label>Customer Name *</label><input id="qName" placeholder="Customer name"><label>10-Digit Mobile Number *</label><input id="qMobile" inputmode="numeric" maxlength="10" placeholder="9876543210"><label>Service Note</label><input id="qNote" placeholder="PAN, Form, Print, etc."><div class="err" id="qErr"></div><button class="btn btn-gold" style="width:100%;justify-content:center">Register Customer</button></form>`;
+$('#qMobile').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,10);
+$('#qForm').onsubmit=e=>{e.preventDefault();if(registerCustomer($('#qName').value,$('#qMobile').value,$('#qNote').value,$('#qErr')))e.target.reset()};
+
+/* search */
+function match(c,q){q=q.toLowerCase();return c.name.toLowerCase().includes(q)||c.mobile.includes(q)||c.id.toLowerCase().includes(q)}
+let searchTimer;
+$('#globalSearch').addEventListener('input',e=>{const q=e.target.value.trim();const box=$('#searchResults');clearTimeout(searchTimer);
+  if(!q){box.style.display='none';return}
+  const res=db.customers.filter(c=>match(c,q));
+  box.style.display='block';
+  if(!res.length){box.innerHTML='<div class="empty" style="padding:20px">🔍 No customer found for "<b>'+esc(q)+'</b>"</div>';return}
+  box.innerHTML=res.slice(0,30).map(c=>{const[s,cl]=status(c);return`<div class="sr-item" data-id="${c.id}"><div><b>${esc(c.name)}</b><div style="font-size:12px;color:var(--muted)">${c.mobile} · ${c.id} · ${cur(c).length}/10</div></div><span class="badge ${cl}">${s}</span></div>`}).join('');
+  box.querySelectorAll('.sr-item').forEach(i=>i.onclick=()=>{openProfile(i.dataset.id);box.style.display='none'});
+  if(res.length===1&&(q.length>=3)){searchTimer=setTimeout(()=>{if($('#globalSearch').value.trim()===q){openProfile(res[0].id);box.style.display='none'}},700)}
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('#searchResults').style.display='none'});
+
+/* profile */
+function openProfile(id){openId=id;renderProfile();$('#profileOv').classList.add('show')}
+function closeProfile(){openId=null;$('#profileOv').classList.remove('show')}
+$('#profileOv').onclick=e=>{if(e.target.id==='profileOv')closeProfile()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeProfile();$('#dlgOv').classList.remove('show')}});
+
+function renderProfile(){
+  const c=db.customers.find(x=>x.id===openId);if(!c){closeProfile();return}
+  const exp=isExpired(c),vs=cur(c),n=vs.length,[s,cl]=status(c);
+  const visitedToday=vs.some(v=>dayKey(v.ts)===dayKey(new Date()));
+  let boxes='';for(let i=1;i<=10;i++){const v=vs.find(x=>x.n===i);
+    if(v)boxes+=`<div class="box done ${justDone===i?'just':''}"><span class="tick">✔</span><small>${fD(v.ts)}<br>${fT(v.ts)}</small></div>`;
+    else if(exp)boxes+=`<div class="box disabled">${i}</div>`;
+    else if(i===n+1)boxes+=`<div class="box next" data-box="${i}" title="Record visit ${i}">${i}<small>${visitedToday?'Visited today':'Tap to record'}</small></div>`;
+    else boxes+=`<div class="box">${i}</div>`}
+  justDone=null;
+  const allV=[...c.visits].sort((a,b)=>b.ts.localeCompare(a.ts));
+  const rws=db.rewards.filter(r=>r.customerId===c.id);
+  $('#profileModal').innerHTML=`
+  <div class="m-head"><button class="close" id="pClose">✕</button>
+    <div style="font-size:11px;letter-spacing:2px;color:var(--gold)">DS CYBER POINT · LOYALTY CARD</div>
+    <h2>${esc(c.name)}</h2><span class="badge ${cl}" style="margin-top:6px">${s}</span>
+    <div class="m-info"><div>Customer ID<b>${c.id}</b></div><div>Mobile<b>${c.mobile}</b></div><div>Issue Date<b>${fD(c.issueDate)}</b></div><div>Valid Till<b>${fD(c.validTill)}</b></div><div>Visit Progress<b>${n}/10</b></div><div>Total Visits<b>${c.visits.length}</b></div><div>Rewards Claimed<b>${c.rewardsClaimed||0}</b></div><div>Service Note<b>${esc(c.note||'-')}</b></div></div>
+  </div>
+  <div class="m-body">
+    ${exp?`<div class="expired-box">⛔ CARD EXPIRED on ${fD(c.validTill)} — visits are disabled.<div style="margin-top:12px"><button class="btn btn-green" id="pRenew">Renew Card (New 6 Months)</button></div></div>`:''}
+    ${!exp&&n>=10?`<div class="reward"><div style="font-size:40px">🏆</div><h3>10th Visit Completed: 1 Online Form Service FREE!</h3><button class="btn btn-navy" id="pClaim">Claim Reward & Start New Cycle</button></div>`:''}
+    <h4>Loyalty Card (${n}/10)</h4><div class="boxes">${boxes}</div>
+    <h4>Visit History</h4>
+    <div class="table-wrap">${allV.length?`<table><thead><tr><th>Visit No.</th><th>Visit Date</th><th>Visit Time</th><th>Cycle</th><th>Visit Status</th></tr></thead><tbody>${allV.map(v=>`<tr><td><b>#${v.n}</b></td><td>${fD(v.ts)}</td><td>${fT(v.ts)}</td><td>${v.cycle}</td><td><span class="badge b-active">✔ Completed</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No visits yet</div>'}</div>
+    ${rws.length?`<h4>Reward History</h4><div class="table-wrap"><table><thead><tr><th>#</th><th>Reward</th><th>Claim Date</th><th>Time</th></tr></thead><tbody>${rws.map((r,i)=>`<tr><td>${i+1}</td><td>1 Online Form Service FREE</td><td>${fD(r.date)}</td><td>${fT(r.date)}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${c.renewals&&c.renewals.length?`<h4>Renewals</h4><div style="font-size:13px;color:var(--muted)">${c.renewals.map(r=>fD(r)).join(', ')}</div>`:''}
+    <div class="m-actions"><button class="btn btn-royal" id="pEdit">✎ Edit Details</button><button class="btn btn-gold" id="pPrint">🖨 Print Card</button><button class="btn btn-red" id="pDel">🗑 Delete</button></div>
+  </div>`;
+  $('#pClose').onclick=closeProfile;
+  const nb=$('#profileModal [data-box]');if(nb)nb.onclick=()=>recordVisit(c.id);
+  if($('#pRenew'))$('#pRenew').onclick=()=>renew(c.id);
+  if($('#pClaim'))$('#pClaim').onclick=()=>claim(c.id);
+  $('#pEdit').onclick=()=>edit(c.id);$('#pDel').onclick=()=>del(c.id);$('#pPrint').onclick=()=>printCard(c.id);
+}
+function recordVisit(id){const c=db.customers.find(x=>x.id===id);if(!c)return;
+  if(isExpired(c)){toast('Card expired. Please renew first.','bad');return}
+  const vs=cur(c);if(vs.length>=10){toast('Card complete. Claim the reward first.','bad');return}
+  if(c.visits.some(v=>dayKey(v.ts)===dayKey(new Date()))){toast('Visit already recorded today for this customer.','bad');return}
+  const n=vs.length+1;c.visits.push({n,ts:new Date().toISOString(),cycle:c.cycle});justDone=n;save();toast(`Visit ${n}/10 recorded for ${c.name}`);if(n===10)toast('🏆 10th visit! Reward unlocked.')}
+async function renew(id){const c=db.customers.find(x=>x.id===id);if(!c)return;
+  if(!await confirmBox('Renew Card',`Start a new 6-month card for <b>${esc(c.name)}</b>? Progress resets to 0/10; history is kept.`,'Renew','btn-green'))return;
+  const now=new Date();c.renewals=c.renewals||[];c.renewals.push(now.toISOString());c.cycle++;c.issueDate=startOfDay(now).toISOString();c.validTill=addDays(now,VALID).toISOString();save();toast('Card renewed for 180 days')}
+async function claim(id){const c=db.customers.find(x=>x.id===id);if(!c||cur(c).length<10)return;
+  if(!await confirmBox('Claim Reward',`Give <b>1 Online Form Service FREE</b> to ${esc(c.name)} and start a new cycle?`,'Claim Reward','btn-green'))return;
+  const now=new Date();db.rewards.push({id:'RW'+Date.now(),customerId:c.id,name:c.name,mobile:c.mobile,date:now.toISOString(),cycle:c.cycle,reward:'1 Online Form Service FREE'});
+  c.rewardsClaimed=(c.rewardsClaimed||0)+1;c.cycle++;c.issueDate=startOfDay(now).toISOString();c.validTill=addDays(now,VALID).toISOString();save();toast('🎁 Reward claimed! New 180-day cycle started.')}
+async function edit(id){const c=db.customers.find(x=>x.id===id);if(!c)return;
+  const ok=await dialog('Edit Customer',`<div class="form" style="text-align:left"><label>Name</label><input id="eName" value="${esc(c.name)}"><label>Mobile</label><input id="eMobile" maxlength="10" value="${c.mobile}"><label>Service Note</label><input id="eNote" value="${esc(c.note)}"></div>`,[{label:'Cancel',value:false},{label:'Save Changes',value:true,cls:'btn-gold'}]);
+  if(!ok)return;const name=$('#eName').value.trim(),mob=$('#eMobile').value.trim(),note=$('#eNote').value.trim();
+  if(!name){toast('Name required','bad');return}if(!/^\d{10}$/.test(mob)){toast('Mobile number must be exactly 10 digits.','bad');return}
+  if(db.customers.some(x=>x.mobile===mob&&x.id!==id)){toast('यह मोबाइल नंबर पहले से रजिस्टर है!','bad');return}
+  c.name=name;c.mobile=mob;c.note=note;db.rewards.forEach(r=>{if(r.customerId===id){r.name=name;r.mobile=mob}});save();toast('Customer updated')}
+async function del(id){const c=db.customers.find(x=>x.id===id);if(!c)return;
+  if(!await confirmBox('Delete Customer',`Permanently delete <b>${esc(c.name)}</b> (${c.id}) and all visits? This cannot be undone.`,'Delete'))return;
+  db.customers=db.customers.filter(x=>x.id!==id);closeProfile();save();toast('Customer deleted','bad')}
+function printCard(id){const c=db.customers.find(x=>x.id===id);const vs=cur(c);
+  let b='';for(let i=1;i<=10;i++){const v=vs.find(x=>x.n===i);b+=`<div style="border:2px solid ${v?'#16a34a':'#123B65'};background:${v?'#16a34a':'#fff'};color:${v?'#fff':'#123B65'};height:70px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;-webkit-print-color-adjust:exact;print-color-adjust:exact">${v?'✔':i}<span style="font-size:9px;font-weight:400">${v?fD(v.ts):''}</span></div>`}
+  $('#printArea').innerHTML=`<div style="max-width:620px;margin:20px auto;border-radius:18px;overflow:hidden;border:3px solid #D4AF37;font-family:Poppins,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact"><div style="background:#071B33;color:#fff;padding:20px"><div style="color:#D4AF37;font-size:26px;font-weight:800;letter-spacing:2px">DS CYBER POINT</div><div style="font-size:12px">Customer Loyalty Card · 10th Visit: 1 Online Form Service FREE</div></div><div style="padding:20px;color:#071B33"><table style="width:100%;font-size:14px"><tr><td><b>Name:</b> ${esc(c.name)}</td><td><b>ID:</b> ${c.id}</td></tr><tr><td><b>Mobile:</b> ${c.mobile}</td><td><b>Progress:</b> ${vs.length}/10</td></tr><tr><td><b>Issue:</b> ${fD(c.issueDate)}</td><td><b>Valid Till:</b> ${fD(c.validTill)}</td></tr><tr><td colspan="2"><b>Status:</b> ${status(c)[0]}</td></tr></table><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px">${b}</div></div></div>`;
+  window.print()}
+
+/* lists */
+function todayTable(q){const rows=todayVisits().filter(({c})=>!q||match(c,q)||(c.note||'').toLowerCase().includes(q.toLowerCase()));
+  if(!rows.length)return'<div class="empty"><div class="em">📭</div>'+(q?'No matching visitors today.':'No visits recorded today yet.')+'</div>';
+  return`<table><thead><tr><th>Customer Name</th><th>Mobile Number</th><th>Visit No.</th><th>Visit Time</th><th>Service Note</th></tr></thead><tbody>${rows.map(({c,v})=>`<tr style="cursor:pointer" data-open="${c.id}"><td><b>${esc(c.name)}</b></td><td>${c.mobile}</td><td><span class="badge b-active">#${v.n}</span></td><td>${fT(v.ts)}</td><td>${esc(c.note||'-')}</td></tr>`).join('')}</tbody></table>`}
+function custCard(c){const[s,cl]=status(c),n=cur(c).length;return`<div class="ccard" data-open="${c.id}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(c.name)}</h3><span class="badge ${cl}">${s}</span></div><div class="meta">📱 ${c.mobile} · 🆔 ${c.id}<br>Issued ${fD(c.issueDate)} · Valid till ${fD(c.validTill)}<br>Total visits: ${c.visits.length} · Rewards: ${c.rewardsClaimed||0}</div><div class="prog"><i style="width:${n*10}%"></i></div><div style="font-size:12px;margin-top:6px;color:var(--gold)">${n}/10 visits</div></div>`}
+function bindOpen(root){root.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openProfile(el.dataset.open))}
+function renderCustomers(){const q=$('#custFilterText').value.trim(),f=$('#custFilter').value,s=$('#custSort').value;
+  let list=db.customers.filter(c=>!q||match(c,q)).filter(c=>f==='all'||(f==='expired'?isExpired(c):f==='active'?!isExpired(c):(!isExpired(c)&&cur(c).length>=10)));
+  list.sort((a,b)=>s==='az'?a.name.localeCompare(b.name):s==='za'?b.name.localeCompare(a.name):s==='old'?a.createdAt.localeCompare(b.createdAt):b.createdAt.localeCompare(a.createdAt));
+  $('#custCount').textContent=list.length;const el=$('#custList');
+  if(!list.length){el.innerHTML='<div class="empty"><div class="em">👤</div>'+(db.customers.length?'No customers match this filter.':'No customers registered yet. Register your first customer!')+'</div>';return}
+  el.innerHTML=cardView?`<div class="cards">${list.map(custCard).join('')}</div>`:`<div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Registered</th><th>Issue</th><th>Valid Till</th><th>Progress</th><th>Total Visits</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(c=>{const[st,cl]=status(c);return`<tr><td><b>${c.id}</b></td><td>${esc(c.name)}</td><td>${c.mobile}</td><td>${fD(c.createdAt)}</td><td>${fD(c.issueDate)}</td><td>${fD(c.validTill)}</td><td>${cur(c).length}/10</td><td>${c.visits.length}</td><td><span class="badge ${cl}">${st}</span></td><td style="white-space:nowrap"><button class="btn btn-sm btn-navy" data-open="${c.id}">View</button> <button class="btn btn-sm btn-light" data-edit="${c.id}">Edit</button> <button class="btn btn-sm btn-red" data-del="${c.id}">Delete</button></td></tr>`}).join('')}</tbody></table></div>`;
+  bindOpen(el);el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>edit(b.dataset.edit));el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>del(b.dataset.del))}
+['custFilterText','custFilter','custSort'].forEach(i=>$('#'+i).addEventListener('input',renderCustomers));
+$('#viewToggle').onclick=()=>{cardView=!cardView;$('#viewToggle').textContent=cardView?'☰ Table View':'▦ Card View';renderCustomers()};
+$('#todaySearch').oninput=()=>{$('#todayTable').innerHTML=todayTable($('#todaySearch').value.trim());bindOpen($('#todayTable'))};
+$('#todaySearchDash').oninput=()=>{$('#todayTableDash').innerHTML=todayTable($('#todaySearchDash').value.trim());bindOpen($('#todayTableDash'))};
+
+function renderAll(){
+  const tv=todayVisits();
+  $('#stToday').textContent=tv.length;$('#stTotal').textContent=db.customers.length;
+  $('#stActive').textContent=db.customers.filter(c=>{const n=cur(c).length;return!isExpired(c)&&n>=1&&n<=9}).length;
+  $('#stRewards').textContent=db.rewards.length;$('#stExpired').textContent=db.customers.filter(isExpired).length;
+  $('#todayTag').textContent=$('#todayTag2').textContent=tv.length;
+  $('#todayTable').innerHTML=todayTable($('#todaySearch').value.trim());bindOpen($('#todayTable'));
+  $('#todayTableDash').innerHTML=todayTable($('#todaySearchDash').value.trim());bindOpen($('#todayTableDash'));
+  const rec=[...db.customers].sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,6);
+  $('#recentCards').innerHTML=rec.length?rec.map(custCard).join(''):'<div class="empty"><div class="em">🖥️</div>Welcome to DS CYBER POINT! Register your first customer to get started.</div>';bindOpen($('#recentCards'));
+  renderCustomers();
+  const rw=[...db.rewards].sort((a,b)=>b.date.localeCompare(a.date));$('#rewTag').textContent=rw.length;
+  $('#rewTable').innerHTML=rw.length?`<table><thead><tr><th>#</th><th>Customer ID</th><th>Name</th><th>Mobile</th><th>Reward</th><th>Claim Date</th><th>Time</th></tr></thead><tbody>${rw.map((r,i)=>`<tr data-open="${r.customerId}" style="cursor:pointer"><td>${rw.length-i}</td><td><b>${r.customerId}</b></td><td>${esc(r.name)}</td><td>${r.mobile}</td><td><span class="badge b-reward">🎁 ${esc(r.reward)}</span></td><td>${fD(r.date)}</td><td>${fT(r.date)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><div class="em">🎁</div>No rewards claimed yet.</div>';bindOpen($('#rewTable'));
+  if(openId)renderProfile();
+}
+
+/* backup */
+function download(content,name,type){const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+const stamp=()=>{const d=new Date();return dayKey(d)+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')};
+const csvCell=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const HEAD=['Customer ID','Name','Mobile','Service Note','Registered On','Issue Date','Valid Till','Status','Current Progress','Total Visits','Rewards Claimed','Cycle','Visit History','Reward History','Renewals','RAW_JSON'];
+function exportCsv(){if(!db.customers.length){toast('No customers to export','bad');return}
+  const rows=[HEAD];db.customers.forEach(c=>{const rw=db.rewards.filter(r=>r.customerId===c.id);rows.push([c.id,c.name,"'"+c.mobile,c.note,fD(c.createdAt),fD(c.issueDate),fD(c.validTill),status(c)[0],cur(c).length+'/10',c.visits.length,c.rewardsClaimed||0,c.cycle,
+    c.visits.map(v=>`C${v.cycle}-V${v.n} ${fD(v.ts)} ${fT(v.ts)}`).join(' | '),rw.map(r=>`${fD(r.date)} ${fT(r.date)}`).join(' | '),(c.renewals||[]).map(fD).join(' | '),JSON.stringify({c,rewards:rw})])});
+  download('\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),`DS_CYBER_POINT_Backup_${stamp()}.csv`,'text/csv;charset=utf-8');toast('CSV backup downloaded')}
+function exportJson(){download(JSON.stringify({app:'DS CYBER POINT',exportedAt:new Date().toISOString(),...db},null,2),`DS_CYBER_POINT_FullBackup_${stamp()}.json`,'application/json');toast('JSON backup downloaded')}
+function parseCsv(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=ch}if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x!==''))}
+function validCustomer(c){return c&&typeof c.id==='string'&&typeof c.name==='string'&&/^\d{10}$/.test(c.mobile)&&!isNaN(Date.parse(c.issueDate))&&!isNaN(Date.parse(c.validTill))&&Array.isArray(c.visits)&&c.visits.every(v=>v&&!isNaN(Date.parse(v.ts))&&v.n>=1&&v.n<=10)}
+function normalize(c){return{id:c.id,name:c.name,mobile:c.mobile,note:c.note||'',createdAt:c.createdAt||c.issueDate,issueDate:c.issueDate,validTill:c.validTill,cycle:c.cycle||1,visits:c.visits.map(v=>({n:+v.n,ts:v.ts,cycle:v.cycle||c.cycle||1})),renewals:c.renewals||[],rewardsClaimed:c.rewardsClaimed||0}}
+async function handleImport(file){const text=(await file.text()).replace(/^\uFEFF/,'');let customers=[],rewards=[];
+  try{if(file.name.toLowerCase().endsWith('.json')){const d=JSON.parse(text);if(!Array.isArray(d.customers))throw 0;customers=d.customers;rewards=Array.isArray(d.rewards)?d.rewards:[]}
+    else{const rows=parseCsv(text);const h=rows[0]||[];const ri=h.indexOf('RAW_JSON');if(ri<0)throw 0;rows.slice(1).forEach(r=>{const o=JSON.parse(r[ri]);customers.push(o.c);rewards.push(...(o.rewards||[]))})}}
+  catch(e){toast('Invalid backup file. Please choose a DS CYBER POINT export.','bad');return}
+  const valid=customers.filter(validCustomer).map(normalize),bad=customers.length-valid.length;
+  if(!valid.length){toast('No valid customer records found in file.','bad');return}
+  const mode=await dialog('Import Backup',`Found <b>${valid.length}</b> valid customers and <b>${rewards.length}</b> rewards${bad?` (${bad} invalid skipped)`:''}.<br><br><b>Merge</b> adds only new customers (existing mobile numbers / IDs are skipped).<br><b>Replace</b> deletes all current data.`,[{label:'Cancel',value:null},{label:'Merge',value:'merge',cls:'btn-green'},{label:'Replace All',value:'replace',cls:'btn-red'}]);
+  if(!mode)return;
+  if(mode==='replace'){if(!await confirmBox('Confirm Replace',`This will permanently replace all <b>${db.customers.length}</b> current customers with the backup. Continue?`,'Yes, Replace'))return;
+    db={version:1,seq:0,customers:valid,rewards:rewards.filter(r=>r&&r.customerId&&r.date)};}
+  else{let added=0,skipped=0;valid.forEach(c=>{if(db.customers.some(x=>x.mobile===c.mobile||x.id===c.id)){skipped++;return}db.customers.push(c);added++;rewards.filter(r=>r.customerId===c.id).forEach(r=>{if(!db.rewards.some(x=>x.id===r.id))db.rewards.push(r)})});toast(`Merged: ${added} added, ${skipped} duplicates skipped`)}
+  db.seq=Math.max(db.seq||0,...db.customers.map(c=>parseInt(c.id.replace(/\D/g,''))||0));save();if(mode==='replace')toast('Data replaced from backup')}
+$('#fileInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)handleImport(f)};
+const pick=()=>$('#fileInput').click();
+$('#topExport').onclick=exportCsv;$('#expCsv').onclick=exportCsv;$('#expJson').onclick=exportJson;$('#topImport').onclick=pick;$('#impBtn').onclick=pick;
+window.addEventListener('storage',e=>{if(e.key===KEY){db=load();renderAll()}});
+setInterval(renderAll,60000);
+renderAll();
+})();
+</script>
+</body>
+</html>
